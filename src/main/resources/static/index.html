@@ -1,0 +1,797 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PestSense AI | Smart Pest Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f8f5;
+            color: #17251b;
+        }
+
+        header {
+            background: #123d2a;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 { font-size: 24px; }
+        header span { color: #9be36d; }
+
+        .hero {
+            text-align: center;
+            padding: 75px 20px 45px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span { color: #25834b; }
+
+        .hero p {
+            color: #617066;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto 70px;
+            padding: 0 20px;
+        }
+
+        .upload-box, .history-box {
+            background: white;
+            padding: 35px 25px;
+            border: 2px dashed #6aab7d;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .upload-box h2, .history-box h2 {
+            margin-bottom: 12px;
+        }
+
+        .upload-box p {
+            color: #66756a;
+            margin-bottom: 25px;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin: 0 auto 20px;
+            max-width: 100%;
+        }
+
+        button {
+            background: #238348;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover { background: #176637; }
+
+        button:disabled {
+            background: #8a9b8e;
+            cursor: not-allowed;
+        }
+
+        #preview {
+            display: none;
+            max-width: 280px;
+            max-height: 250px;
+            margin: 20px auto;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .success { color: #176637; }
+        .error { color: #c62828; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 35px;
+            margin-bottom: 35px;
+        }
+
+        .feature {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 15px #0000000c;
+        }
+
+        .feature h3 {
+            color: #238348;
+            margin-bottom: 10px;
+        }
+
+        .feature p {
+            color: #66756a;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .history-box {
+            border: 1px solid #d5e5d8;
+            text-align: left;
+        }
+
+        .history-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #totalRecords {
+            color: #238348;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .history-item {
+            border: 1px solid #dce8de;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .history-item h3 {
+            color: #238348;
+            margin-bottom: 8px;
+        }
+
+        .history-item p {
+            font-size: 14px;
+            color: #617066;
+            margin: 5px 0;
+        }
+
+        #historyMessage {
+            color: #617066;
+            margin-top: 15px;
+        }
+
+        footer {
+            background: #123d2a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        @media(max-width: 650px) {
+            .hero h1 { font-size: 30px; }
+            .features { grid-template-columns: 1fr; }
+            .history-heading { align-items: flex-start; }
+        }
+
+/* ===== AI ANALYSIS DASHBOARD ===== */
+
+.analysis-box {
+    margin-top: 35px;
+    padding: 25px;
+    background: #101010;
+    color: #ffffff;
+    border: 1px solid #333333;
+    border-radius: 16px;
+    text-align: left;
+}
+
+.analysis-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.analysis-label {
+    color: #ffb800;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.analysis-header h2 {
+    margin: 8px 0;
+    font-size: 25px;
+}
+
+.analysis-header p {
+    color: #aaaaaa;
+    font-size: 14px;
+}
+
+.ai-status {
+    background: #183d28;
+    color: #65e69a;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pest-result-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    background: #1b1b1b;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.pest-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #302500;
+    border-radius: 12px;
+    font-size: 27px;
+}
+
+.pest-result-card h3 {
+    color: #ffb800;
+    margin-bottom: 7px;
+    font-size: 21px;
+}
+
+.pest-result-card p {
+    color: #aaaaaa;
+    font-size: 14px;
+}
+
+.analysis-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.analysis-section {
+    padding: 20px;
+    background: #191919;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    line-height: 1.8;
+}
+
+.analysis-section h3 {
+    color: #ffb800;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.analysis-section p,
+.analysis-section li {
+    color: #dddddd;
+    font-size: 14px;
+}
+
+.analysis-section ul {
+    padding-left: 20px;
+}
+
+.analysis-section li {
+    margin-bottom: 8px;
+}
+
+.analysis-footer {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid #333333;
+    text-align: center;
+    color: #888888;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .analysis-content {
+        grid-template-columns: 1fr;
+    }
+
+    .analysis-box {
+        padding: 16px;
+    }
+
+    .analysis-header h2 {
+        font-size: 21px;
+    }
+}
+
+
+.view-report-btn {
+    background: #ffb800;
+    color: #080808;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: 0.3s ease;
+}
+
+.view-report-btn:hover {
+    background: #ffc933;
+    transform: translateY(-2px);
+}
+
+.view-report-btn:active {
+    transform: scale(0.97);
+}
+
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>PestSense <span>AI</span></h2>
+    <p>Smart Pest Management</p>
+</header>
+
+<section class="hero">
+    <h1>Identify Pests with <span>AI</span></h1>
+    <p>
+        Upload a pest image and explore intelligent pest
+        identification and management solutions.
+    </p>
+</section>
+
+<main class="container">
+
+    <section class="upload-box">
+        <h2>Upload Pest Image</h2>
+        <p>Select an image from your device to get started.</p>
+
+        <input type="file" id="pestImage" accept="image/*">
+
+        <img id="preview" alt="Selected pest image preview">
+
+        <div>
+            <button type="button" onclick="previewImage()">
+                Preview Image
+            </button>
+
+            <button type="button" id="uploadButton"
+                    onclick="uploadImage()">
+                Upload Image
+            </button>
+        </div>
+
+        <div id="message" role="status" aria-live="polite"></div>
+       
+<section id="analysisBox" class="analysis-box" style="display:none;">
+
+    <div class="analysis-header">
+        <div>
+            <span class="analysis-label">PESTSENSE AI</span>
+            <h2>AI Pest Analysis Result</h2>
+            <p>Intelligent pest identification and management report</p>
+        </div>
+
+        <span class="ai-status">AI Analysis Complete</span>
+    </div>
+
+    <div class="pest-result-card">
+        <div class="pest-icon">🔬</div>
+        <div>
+            <h3 id="pestName">Pest Identification</h3>
+            <p id="scientificName">Scientific Name</p>
+        </div>
+    </div>
+
+    <div id="analysisContent" class="analysis-content">
+    </div>
+
+    <div class="analysis-footer">
+        <p>Powered by PestSense AI | Gemini AI</p>
+    </div>
+
+</section>
+
+    </section>
+
+    <section class="features">
+        <div class="feature">
+            <h3>01. Detection</h3>
+            <p>AI-based pest identification from images.</p>
+        </div>
+
+        <div class="feature">
+            <h3>02. Solutions</h3>
+            <p>Explore pest management recommendations.</p>
+        </div>
+
+        <div class="feature">
+            <h3>03. History</h3>
+            <p>Keep track of previous uploaded images.</p>
+        </div>
+    </section>
+
+    <section class="history-box">
+        <div class="history-heading">
+            <h2>Detection History</h2>
+
+            <button type="button" onclick="loadHistory()">
+                Refresh History
+            </button>
+        </div>
+
+        <p id="totalRecords">Total Records: 0</p>
+
+        <div id="historyList">
+            <p id="historyMessage">Loading history...</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 PestSense AI | Developed for MCA Minor Project</p>
+</footer>
+
+<script>
+
+    const API_URL = "/api/detections";
+
+
+function displayAnalysis(analysis) {
+
+    const sections = analysis.split(/^###\s*/m);
+
+    let pestName = "Pest Identification";
+    let scientificName = "Not specified";
+
+    const analysisContent = document.getElementById("analysisContent");
+    analysisContent.replaceChildren();
+
+    sections.forEach((section) => {
+
+        if (!section.trim()) return;
+
+        const lines = section.trim().split("\n");
+        const heading = lines.shift().replace(/\*/g, "").trim();
+        const content = lines.join("\n").trim();
+
+        if (heading.startsWith("1.")) {
+            pestName = content.split("\n")[0]
+                .replace(/\*/g, "").trim();
+            return;
+        }
+
+        if (heading.startsWith("2.")) {
+            scientificName = content.replace(/\*/g, "").trim();
+            return;
+        }
+        // Skip unnecessary introductory text
+        if (!/^[3-7]\./.test(heading)) {
+             return;
+            }
+
+        const card = document.createElement("div");
+        card.className = "analysis-section";
+
+        const title = document.createElement("h3");
+        title.textContent = heading;
+        card.appendChild(title);
+
+        let currentList = null;
+
+        content.split("\n").forEach(line => {
+
+            line = line.trim();
+
+            if (!line || line === "---") return;
+
+            const cleanLine = line
+                .replace(/^\*\s*/, "")
+                .replace(/\*/g, "");
+
+            if (cleanLine.startsWith("- ") ||
+                cleanLine.startsWith("• ") ||
+                /^\d+\.\s/.test(cleanLine)) {
+
+                if (!currentList) {
+                    currentList = document.createElement("ul");
+                    card.appendChild(currentList);
+                }
+
+                const li = document.createElement("li");
+
+                li.textContent = cleanLine
+                    .replace(/^(- |• |\d+\.\s)/, "");
+
+                currentList.appendChild(li);
+
+            } else {
+
+                currentList = null;
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent = cleanLine;
+                card.appendChild(paragraph);
+            }
+        });
+
+        analysisContent.appendChild(card);
+    });
+
+    document.getElementById("pestName").textContent = pestName;
+
+    document.getElementById("scientificName").textContent =
+        scientificName;
+
+    document.getElementById("analysisBox").style.display = "block";
+}
+
+
+    function previewImage() {
+
+        const input = document.getElementById("pestImage");
+        const preview = document.getElementById("preview");
+        const file = input.files[0];
+
+        if (!file) {
+            showMessage("Please select an image first.", "error");
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            showMessage("Please select a valid image.", "error");
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            showMessage("Image size must not exceed 10 MB.", "error");
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+
+        showMessage("Image preview ready.", "success");
+    }
+
+   
+async function uploadImage() {
+    const input = document.getElementById("pestImage");
+    const button = document.getElementById("uploadButton");
+    const file = input.files[0];
+
+    if (!file) {
+        showMessage("Please select an image first.", "error");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        showMessage("Please select a valid image.", "error");
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        showMessage("Image size must be less than 10 MB.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    button.disabled = true;
+    button.textContent = "Uploading & Analyzing...";
+
+    document.getElementById("analysisBox").style.display = "none";
+
+    showMessage("Uploading image...", "success");
+
+    try {
+        // Step 1: Save image
+        const uploadResponse = await fetch(API_URL + "/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const uploadResult = await uploadResponse.json();
+            // Add uploaded image ID for database linking
+            formData.append("detectionId", uploadResult.id);
+        if (!uploadResponse.ok) {
+            throw new Error(uploadResult.message || "Image upload failed.");
+        }
+
+        await loadHistory();
+
+        // Step 2: Analyze image using Gemini AI
+        showMessage("Image uploaded! AI is analyzing your image...", "success");
+
+        const analysisResponse = await fetch(API_URL + "/analyze", {
+            method: "POST",
+            body: formData
+        });
+
+        const analysisResult = await analysisResponse.json();
+
+        if (!analysisResponse.ok) {
+            throw new Error(analysisResult.message || "AI analysis failed.");
+        }
+
+        // Step 3: Display AI result
+        document.getElementById("analysisBox").style.display = "block";
+
+       displayAnalysis(analysisResult.analysis);
+
+        showMessage("Image uploaded and AI analysis completed successfully!", "success");
+
+        input.value = "";
+        document.getElementById("preview").style.display = "none";
+
+    } catch (error) {
+        showMessage(error.message || "Unable to connect to server.", "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Upload Image";
+    }
+}
+
+
+    
+async function loadHistory() {
+
+    const historyList = document.getElementById("historyList");
+    const totalRecords = document.getElementById("totalRecords");
+
+    historyList.innerHTML = "<p>Loading history...</p>";
+
+    try {
+
+        const response = await fetch(API_URL + "/history");
+
+        if (!response.ok) {
+            throw new Error("Unable to load history.");
+        }
+
+        const result = await response.json();
+
+        totalRecords.textContent =
+            "Total Records: " + result.totalRecords;
+
+        historyList.innerHTML = "";
+
+        if (!result.history || result.history.length === 0) {
+
+            historyList.textContent = "No uploaded images found.";
+            return;
+        }
+
+        result.history.forEach(function(item) {
+
+            const card = document.createElement("div");
+            card.className = "history-item";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Detection #" + item.id;
+
+            const fileName = document.createElement("p");
+            fileName.textContent = "File: " + item.fileName;
+
+            const contentType = document.createElement("p");
+            contentType.textContent =
+                "Type: " + (item.contentType || "Unknown");
+
+            const fileSize = document.createElement("p");
+            fileSize.textContent =
+                "Size: " + (item.fileSize / 1024).toFixed(2) + " KB";
+
+            const uploadedAt = document.createElement("p");
+            uploadedAt.textContent =
+                "Uploaded: " + new Date(item.uploadedAt).toLocaleString();
+
+            const reportButton = document.createElement("button");
+            reportButton.textContent = "View AI Report";
+            reportButton.className = "view-report-btn";
+
+            reportButton.addEventListener("click", function() {
+                viewAIReport(item.id);
+            });
+
+            card.append(
+                heading,
+                fileName,
+                contentType,
+                fileSize,
+                uploadedAt,
+                reportButton
+            );
+
+            historyList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        historyList.textContent = error.message;
+        totalRecords.textContent = "Total Records: --";
+
+    }
+}
+
+async function viewAIReport(id) {
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/" + id + "/report"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "AI report could not be loaded.");
+            return;
+        }
+
+        displayAnalysis(result.analysis);
+
+        document.getElementById("analysisBox").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        alert("Unable to load AI report.");
+
+    }
+}
+
+    function showMessage(message, type) {
+
+        const messageBox = document.getElementById("message");
+
+        messageBox.textContent = message;
+        messageBox.className = type;
+    }
+
+    document.addEventListener("DOMContentLoaded", loadHistory);
+
+</script>
+
+</body>
+</html>
