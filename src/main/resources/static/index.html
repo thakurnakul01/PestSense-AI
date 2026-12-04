@@ -718,7 +718,7 @@ async function loadHistory() {
             const fileSize = document.createElement("p");
             fileSize.textContent =
                 "Size: " + (item.fileSize / 1024).toFixed(2) + " KB";
-
+            console.log("Original uploadedAt:", item.uploadedAt);
             const uploadedAt = document.createElement("p");
 uploadedAt.textContent =
     "Uploaded: " + new Date(item.uploadedAt).toLocaleString("en-IN", {
