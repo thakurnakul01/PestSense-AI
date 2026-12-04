@@ -720,8 +720,17 @@ async function loadHistory() {
                 "Size: " + (item.fileSize / 1024).toFixed(2) + " KB";
 
             const uploadedAt = document.createElement("p");
-            uploadedAt.textContent =
-                "Uploaded: " + new Date(item.uploadedAt).toLocaleString();
+                uploadedAt.textContent =
+                  "Uploaded: " + new Date(item.uploadedAt).toLocaleString("en-IN", {
+                                     timeZone: "Asia/Kolkata",
+                                    day: "numeric",
+                                    month: "numeric",
+                                    year: "numeric",
+                                     hour: "numeric",
+                                     minute: "2-digit",
+                                      second: "2-digit",
+                                       hour12: true
+                             });
 
             const reportButton = document.createElement("button");
             reportButton.textContent = "View AI Report";
